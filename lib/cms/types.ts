@@ -48,6 +48,19 @@ export interface CmsSiteSettings {
   branding: {
     logoLightUrl: string
     logoDarkUrl: string
+    faviconUrl?: string
+    themePreset?:
+      | "default"
+      | "navy-amber"
+      | "forest-gold"
+      | "crimson-citrus"
+      | "cobalt-mint"
+      | "charcoal-terracotta"
+      | "slate-emerald"
+      | "custom"
+    primaryColor?: string
+    accentColor?: string
+    defaultThemeMode?: "light" | "dark" | "system"
     headerCtaLabel: string
     headerCtaHref: string
     footerStatement: string

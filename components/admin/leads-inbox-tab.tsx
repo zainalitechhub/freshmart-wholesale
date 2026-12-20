@@ -171,8 +171,14 @@ export function LeadsInboxTab({
   )
 
   React.useEffect(() => {
-    if (statusSyncVersion > 0) {
-      void fetchLeads()
+    if (statusSyncVersion <= 0) return
+    let active = true
+    const timer = setTimeout(() => {
+      if (active) void fetchLeads()
+    }, 0)
+    return () => {
+      active = false
+      clearTimeout(timer)
     }
   }, [statusSyncVersion, fetchLeads])
 

@@ -65,10 +65,13 @@ export function EnquiryDetailDrawer({
   const [busy, setBusy] = React.useState(false)
   const [confirmDelete, setConfirmDelete] = React.useState(false)
 
-  React.useEffect(() => {
+  const resetKey = `${enquiry?.id ?? ""}|${open}`
+  const [prevResetKey, setPrevResetKey] = React.useState(resetKey)
+  if (resetKey !== prevResetKey) {
+    setPrevResetKey(resetKey)
     setConfirmDelete(false)
     setCopied(false)
-  }, [enquiry?.id, open])
+  }
 
   if (!enquiry) return null
 

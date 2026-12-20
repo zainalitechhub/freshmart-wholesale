@@ -19,7 +19,9 @@ import {
   LockIcon,
   LogOutIcon,
   PackageIcon,
+  PaletteIcon,
   PlusIcon,
+  RotateCcwIcon,
   SaveIcon,
   SearchIcon,
   Settings2Icon,
@@ -50,6 +52,7 @@ import {
 } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import { THEME_PRESETS, type ThemePresetId } from "@/lib/cms/theme"
 import {
   Select,
   SelectContent,
@@ -1031,6 +1034,229 @@ export function CmsAdminShell({
                         })
                       }
                     />
+                    <MediaPickerField
+                      label="Browser Favicon (Optional Override)"
+                      value={settingsDraft.branding.faviconUrl ?? ""}
+                      defaultValue=""
+                      folder="branding"
+                      cloudinaryConfigured={cloudinaryConfigured}
+                      helperText="Square PNG (512x512 recommended). Leave blank to keep default branded icon."
+                      onChange={(url) =>
+                        setSettingsDraft({
+                          ...settingsDraft,
+                          branding: {
+                            ...settingsDraft.branding,
+                            faviconUrl: url,
+                          },
+                        })
+                      }
+                    />
+
+                    <Separator className="my-1" />
+
+                    {/* Theme & Brand Color Customization */}
+                    <div className="flex flex-col gap-3 rounded-lg border border-border bg-muted/25 p-4">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex items-center gap-2">
+                          <PaletteIcon className="size-4 text-primary" />
+                          <span className="text-sm font-semibold text-foreground">
+                            Website Theme &amp; Brand Colors
+                          </span>
+                        </div>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          className="h-7 px-2.5 text-xs"
+                          onClick={() =>
+                            setSettingsDraft({
+                              ...settingsDraft,
+                              branding: {
+                                ...settingsDraft.branding,
+                                themePreset: "default",
+                                primaryColor: "",
+                                accentColor: "",
+                                defaultThemeMode: "light",
+                              },
+                            })
+                          }
+                        >
+                          <RotateCcwIcon className="mr-1.5 size-3" />
+                          Reset Default
+                        </Button>
+                      </div>
+
+                      <div className="grid gap-3 sm:grid-cols-2">
+                        <div className="flex flex-col gap-1.5">
+                          <Label>Colour Theme Preset</Label>
+                          <Select
+                            value={settingsDraft.branding.themePreset ?? "default"}
+                            onValueChange={(value) => {
+                              const nextPreset = value as ThemePresetId
+                              const matched = THEME_PRESETS.find(
+                                (item) => item.id === nextPreset
+                              )
+                              setSettingsDraft({
+                                ...settingsDraft,
+                                branding: {
+                                  ...settingsDraft.branding,
+                                  themePreset: nextPreset,
+                                  ...(matched
+                                    ? {
+                                        primaryColor: matched.primary,
+                                        accentColor: matched.accent,
+                                      }
+                                    : nextPreset === "default"
+                                      ? { primaryColor: "", accentColor: "" }
+                                      : {}),
+                                },
+                              })
+                            }}
+                          >
+                            <SelectTrigger className="w-full">
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="default">
+                                Original Default Site Theme
+                              </SelectItem>
+                              {THEME_PRESETS.map((preset) => (
+                                <SelectItem key={preset.id} value={preset.id}>
+                                  {preset.label}
+                                </SelectItem>
+                              ))}
+                              <SelectItem value="custom">
+                                Custom Brand Colours
+                              </SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
+
+                        <div className="flex flex-col gap-1.5">
+                          <Label>Default Visitor Appearance</Label>
+                          <Select
+                            value={
+                              settingsDraft.branding.defaultThemeMode ?? "light"
+                            }
+                            onValueChange={(value) =>
+                              setSettingsDraft({
+                                ...settingsDraft,
+                                branding: {
+                                  ...settingsDraft.branding,
+                                  defaultThemeMode: value as
+                                    | "light"
+                                    | "dark"
+                                    | "system",
+                                },
+                              })
+                            }
+                          >
+                            <SelectTrigger className="w-full">
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="light">Light Mode</SelectItem>
+                              <SelectItem value="dark">Dark Mode</SelectItem>
+                              <SelectItem value="system">
+                                Follow Visitor Device
+                              </SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
+                      </div>
+
+                      <div className="grid gap-3 sm:grid-cols-2">
+                        <div className="flex flex-col gap-1.5">
+                          <Label>Primary Colour (Hex)</Label>
+                          <div className="flex items-center gap-2">
+                            <input
+                              type="color"
+                              aria-label="Pick primary colour"
+                              value={
+                                /^#[0-9a-fA-F]{6}$/.test(
+                                  settingsDraft.branding.primaryColor ?? ""
+                                )
+                                  ? settingsDraft.branding.primaryColor
+                                  : "#164A33"
+                              }
+                              onChange={(e) =>
+                                setSettingsDraft({
+                                  ...settingsDraft,
+                                  branding: {
+                                    ...settingsDraft.branding,
+                                    themePreset: "custom",
+                                    primaryColor: e.target.value.toUpperCase(),
+                                  },
+                                })
+                              }
+                              className="h-9 w-11 cursor-pointer rounded-md border border-border bg-background p-1"
+                            />
+                            <Input
+                              placeholder="#164A33"
+                              value={settingsDraft.branding.primaryColor ?? ""}
+                              onChange={(e) =>
+                                setSettingsDraft({
+                                  ...settingsDraft,
+                                  branding: {
+                                    ...settingsDraft.branding,
+                                    themePreset: "custom",
+                                    primaryColor: e.target.value,
+                                  },
+                                })
+                              }
+                              className="font-mono text-xs"
+                            />
+                          </div>
+                        </div>
+
+                        <div className="flex flex-col gap-1.5">
+                          <Label>Accent Colour (Hex)</Label>
+                          <div className="flex items-center gap-2">
+                            <input
+                              type="color"
+                              aria-label="Pick accent colour"
+                              value={
+                                /^#[0-9a-fA-F]{6}$/.test(
+                                  settingsDraft.branding.accentColor ?? ""
+                                )
+                                  ? settingsDraft.branding.accentColor
+                                  : "#C88A1E"
+                              }
+                              onChange={(e) =>
+                                setSettingsDraft({
+                                  ...settingsDraft,
+                                  branding: {
+                                    ...settingsDraft.branding,
+                                    themePreset: "custom",
+                                    accentColor: e.target.value.toUpperCase(),
+                                  },
+                                })
+                              }
+                              className="h-9 w-11 cursor-pointer rounded-md border border-border bg-background p-1"
+                            />
+                            <Input
+                              placeholder="#C88A1E"
+                              value={settingsDraft.branding.accentColor ?? ""}
+                              onChange={(e) =>
+                                setSettingsDraft({
+                                  ...settingsDraft,
+                                  branding: {
+                                    ...settingsDraft.branding,
+                                    themePreset: "custom",
+                                    accentColor: e.target.value,
+                                  },
+                                })
+                              }
+                              className="font-mono text-xs"
+                            />
+                          </div>
+                        </div>
+                      </div>
+                      <p className="text-[11px] text-muted-foreground">
+                        Save settings to publish colour or appearance changes
+                        across buttons, highlights, and browser chrome.
+                      </p>
+                    </div>
                   </CardContent>
                 </Card>
 
